@@ -1,89 +1,97 @@
 import { Product } from "../models/product.schema.js";
 import {v2 as cloudinary} from 'cloudinary'
+import { log } from "console";
 import fs from 'fs'
 
-const addProduct=async(req,res)=>{
-
-   try {
-     const {title,description,brand,stock,category,sku_id,variants,color,tags}= req.body
-     console.log("TGGGGGGG",tags);
-     console.log(req.files.prodImg);
-
-     const variantss = JSON.parse(req.body.variants)
-     const uploadedImgs=[]
-     
-
-     const {prodImg}= req.files
- 
-     if(!title||!description||!brand||!category ||!sku_id ){
-         return res.status(400).json({message:"Fields cannot be empty"})
-     }
- 
-     if(!prodImg){
-         return res.status(400).json({message:"Images are required"})
-     }
- 
-     const { filename, path, mimetype, size } = req.files.prodImg[0];
-     const prodPath= req.files.prodImg[0].path
-     console.log(prodPath);
- 
-     
-     for(const file of req.files.prodImg){
-        const filePath = file.path
-         const imgs= await cloudinary.uploader.upload(filePath,{
-             folder:'products'
-            })
-
-            uploadedImgs.push(imgs.secure_url)
-            console.log("HERE IS THE ALL IMGS",uploadedImgs);
-    
-            
-            if (fs.existsSync(filePath)) {
-                fs.unlinkSync(filePath);
-              } else {
-                console.warn("File not found, skipping delete:", filePath);
-              }
+const addProduct = async (req, res) => {
+    try {
+        const { title, description, brand, variants, sku_id, category, tags, benefits, howToUse, features, manufacturerInfo,usp } = req.body;
+        
+        // Validation
+        if (!title || !description || !brand || !category || !sku_id) {
+            return res.status(400).json({ message: "All required fields must be provided" });
         }
 
+        if (!req.files || req.files.prodImg.length === 0) {
+            return res.status(400).json({ message: "At least one product image is required" });
+        }
 
+        // Parse variants if sent as string (FormData)
+        let parsedVariants = variants;
+        if (typeof variants === 'string') {
+            parsedVariants = JSON.parse(variants);
+        }
 
-     const prod = await Product.find({sku_id})
-     console.log(prod);
-     
- 
-     if(prod.length>0){
-         return res.status(400).json({message:"product already exists or you are adding duplicate sku_id"})
-     }
- 
-     const product = await Product.create({
-         title,
-         description,
-         brand,
-         stock,
-         category,
-         variants:variantss,
-         images:uploadedImgs,
-         sku_id,
-         color,
-         tags
-         
-     })
- 
- 
-     if(!product){
-         return res.status(400).json({message:"Unable to create product"})
-     }
- 
-     return res.status(200).json({message:"Product is created",product})
-   } catch (error) {
-    console.log(error.message);
-    
-    return res.status(404).json({message:"Somthing is not working",error})
-    
-   }
+        if (!parsedVariants || parsedVariants.length === 0) {
+            return res.status(400).json({ message: "At least one variant is required" });
+        }
 
+        // Upload images to Cloudinary
+        const prodImgs = req.files.prodImg;
+        const uploadedImgs = [];
 
-}
+        for (const img of prodImgs) {
+            const result = await cloudinary.uploader.upload(img.path, {
+                folder: "products",
+                width: 500,
+                crop: "scale"
+            });
+            uploadedImgs.push(result.secure_url);
+        }
+
+        // Parse arrays if sent as strings
+        let parsedTags = tags;
+        let parsedBenefits = benefits;
+        let parsedHowToUse = howToUse;
+        let parsedFeatures = features;
+        let parsedusp = usp
+
+        if (typeof tags === 'string') {
+            parsedTags = tags.split(',').map(item => item.trim()).filter(item => item);
+        }
+        if (typeof benefits === 'string') {
+            parsedBenefits = benefits.split(',').map(item => item.trim()).filter(item => item);
+        }
+        if (typeof howToUse === 'string') {
+            parsedHowToUse = howToUse.split(',').map(item => item.trim()).filter(item => item);
+        }
+        if (typeof features === 'string') {
+            parsedFeatures = features.split(',').map(item => item.trim()).filter(item => item);
+        }
+        if (typeof usp === 'string') {
+            parsedusp = features.split(',').map(item => item.trim()).filter(item => item);
+        }
+
+        // Create product
+        const product = new Product({
+            title,
+            description,
+            brand,
+            category,
+            sku_id,
+            images: uploadedImgs,
+            variants: parsedVariants,
+            tags: parsedTags || [],
+            benefits: parsedBenefits || [],
+            howToUse: parsedHowToUse || [],
+            features: parsedFeatures || [],
+            manufacturerInfo: manufacturerInfo || "Erika Industries Ltd.\nProviding reliable products since 1992\nMade in India\nISO Certified",
+            usp
+        });
+
+        await product.save();
+
+        res.status(201).json({
+            success: true,
+            message: "Product added successfully",
+            product
+        });
+
+    } catch (error) {
+        console.error("Error adding product:", error);
+        res.status(500).json({ message: "Error adding product", error: error.message });
+    }
+};
 
 const getAllProducts=async(req,res)=>{
     const prods= await Product.find()
@@ -176,15 +184,15 @@ const deleteProduct = async(req,res)=>{
 
 const editProduct = async (req, res) => {
   try {
-      let { title, description, brand, variants, sku_id, _id, category,color,tags } = req.body;
-      // Parse variants if sent as string (FormData)
-      console.log("COLOR AGYA JIII ", color);
+      let { title, description, brand, variants, sku_id, _id, category, tags, benefits, howToUse, features, manufacturerInfo,usp,shortDescription,shortDescription2,color} = req.body;
+
+      console.log("THE DATA IS :: ",req.files);
       
+      
+      // Parse variants if sent as string (FormData)
       if (typeof variants === 'string') {
         variants = JSON.parse(variants);
       }
-      
-      console.log("Edit product request:", { title, description, brand, variants, sku_id, _id, category });
       
       // Validation
       if (!_id) {
@@ -214,77 +222,147 @@ const editProduct = async (req, res) => {
           brand,
           category,
           sku_id,
-          variants, // Replace entire variants array
+          shortDescription,
+          shortDescription2,
           color,
-          tags
+          variants // Replace entire variants array
       };
 
-      // Handle image uploads if present
-      const prodImgs = req.files?.prodImg || [];
-      const uploadedImgs = [];
+      // Parse arrays if sent as strings
+      if (tags !== undefined) {
+        if (typeof tags === 'string') {
+          updateData.tags = tags.split(',').map(item => item.trim()).filter(item => item);
+        } else if (Array.isArray(tags)) {
+          updateData.tags = tags;
+        }
+      }
+      
+      if (benefits !== undefined) {
+        if (typeof benefits === 'string') {
+          updateData.benefits = benefits.split(',').map(item => item.trim()).filter(item => item);
+        } else {
+          updateData.benefits = benefits;
+        }
+      }
+      
+      if (howToUse !== undefined) {
+        if (typeof howToUse === 'string') {
+          updateData.howToUse = howToUse.split(',').map(item => item.trim()).filter(item => item);
+        } else {
+          updateData.howToUse = howToUse;
+        }
+      }
+      
+      if (features !== undefined) {
+        if (typeof features === 'string') {
+          updateData.features = features.split(',').map(item => item.trim()).filter(item => item);
+        } else {
+          updateData.features = features;
+        }
+      }
+      
+      if (usp !== undefined) {
+        if (typeof usp === 'string') {
+          updateData.usp = usp.split(',').map(item => item.trim()).filter(item => item);
+        } else {
+          updateData.usp = usp;
+        }
+      }
+      
+      if (manufacturerInfo !== undefined) {
+        updateData.manufacturerInfo = manufacturerInfo;
+      }
 
+      // Get current product for image deletion
+      const currentProduct = await Product.findById(_id);
+      if (!currentProduct) {
+          return res.status(404).json({ message: "Product not found" });
+      }
+
+      // Handle product images upload
+      const prodImgs = req.files?.prodImg || [];
       if (prodImgs.length > 0) {
-          // Delete old images from Cloudinary
-          const product = await Product.findById(_id);
-          if (product && product.images && product.images.length > 0) {
+          // Delete old product images from Cloudinary
+          if (currentProduct.images && currentProduct.images.length > 0) {
             await Promise.all(
-              product.images.map((url) => {
+              currentProduct.images.map((url) => {
                 const uploadIndex = url.indexOf('/upload/');
-                const publicIdWithExt = url.slice(uploadIndex + 8); // skips "/upload/"
-                // Remove version and extension
+                const publicIdWithExt = url.slice(uploadIndex + 8);
                 const parts = publicIdWithExt.split('/');
                 if (parts[0].startsWith('v')) {
-                  parts.shift(); // remove "v123456"
+                  parts.shift();
                 }
                 const fullPath = parts.join('/');
-                const publicId = fullPath.substring(0, fullPath.lastIndexOf('.'));
+                const publicId = fullPath.split('.')[0];
                 return cloudinary.uploader.destroy(publicId);
               })
             );
           }
-          // Upload new images
-          for (const file of prodImgs) {
-              const result = await cloudinary.uploader.upload(file.path, {
-                  folder: "products"
-              });
-              uploadedImgs.push(result.secure_url);
 
-              // Clean up local file
-              if (fs.existsSync(file.path)) {
-                  fs.unlinkSync(file.path);
-              }
+          // Upload new product images
+          const uploadedProdImgs = [];
+          for (const img of prodImgs) {
+            const result = await cloudinary.uploader.upload(img.path, {
+              folder: "products",
+              width: 500,
+              crop: "scale"
+            });
+            uploadedProdImgs.push(result.secure_url);
           }
-
-          // Only update images if new ones are uploaded
-          updateData.images = uploadedImgs;
+          updateData.images = uploadedProdImgs;
       }
 
-      console.log("Update data:", updateData);
+      // Handle howToUse images upload
+      const howToImages = req.files?.howToImages || [];
+      console.log("HOWWWWW::::: ", howToImages);
+      
+      if (howToImages.length > 0) {
+          // Delete old howToUse images from Cloudinary
+          if (currentProduct.howToImages && currentProduct.howToImages.length > 0) {
+            await Promise.all(
+              currentProduct.howToImages.map((url) => {
+                const uploadIndex = url.indexOf('/upload/');
+                const publicIdWithExt = url.slice(uploadIndex + 8);
+                const parts = publicIdWithExt.split('/');
+                if (parts[0].startsWith('v')) {
+                  parts.shift();
+                }
+                const fullPath = parts.join('/');
+                const publicId = fullPath.split('.')[0];
+                return cloudinary.uploader.destroy(publicId);
+              })
+            );
+          }
 
-      // Update the product - FIXED: Remove the nested updateData object
+          // Upload new howToUse images
+          const uploadedHowToUseImgs = [];
+          for (const img of howToImages) {
+            const result = await cloudinary.uploader.upload(img.path, {
+              folder: "products/howToUse", // Different folder for organization
+              width: 500,
+              crop: "scale"
+            });
+            uploadedHowToUseImgs.push(result.secure_url);
+          }
+          // ✅ FIXED: Set to howToUseImages instead of images
+          updateData.howToImages = uploadedHowToUseImgs;
+      }
+
       const updatedProduct = await Product.findByIdAndUpdate(
-          _id, 
-          updateData, // Direct update data, not nested
+          _id,
+          updateData,
           { new: true, runValidators: true }
       );
 
-      console.log("Updated product:", updatedProduct);
-
-      if (!updatedProduct) {
-          return res.status(404).json({ message: "No product found with that ID" });
-      }
-
-      return res.status(200).json({ 
-          message: "Product updated successfully", 
-          product: updatedProduct // Changed from updatedProduct to product for consistency
+      res.status(200).json({
+          success: true,
+          message: "Product updated successfully",
+          product: updatedProduct
       });
 
   } catch (error) {
-      console.error("Edit product error:", error);
-      return res.status(500).json({ 
-          message: "Something went wrong", 
-          error: error.message 
-      });
+      console.error("Error updating product:", error);
+      res.status(500).json({ message: "Error updating product", error: error.message });
   }
 };
 

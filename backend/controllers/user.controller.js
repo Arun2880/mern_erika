@@ -392,7 +392,7 @@ const updateUserDetails =async(req,res)=>{ //not cmpleted and not functional yet
 const getAllProducts = async(req,res)=>{
     try {
         const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 9;
+        const limit =  39;
         const skip = (page - 1) * limit;
 
         // Get total count for pagination info
@@ -407,6 +407,8 @@ const getAllProducts = async(req,res)=>{
         if(!prods){
             return res.status(400).json({message:"No products available"})
         }
+
+        
 
         // Calculate pagination info
         const totalPages = Math.ceil(totalProducts / limit);
@@ -433,6 +435,60 @@ const getAllProducts = async(req,res)=>{
         return res.status(500).json({message: "Server error while fetching products"});
     }
 }
+
+
+const getAllProds = async(req,res)=>{
+    try {
+        // Get all products
+        const prods = await Product.find()
+            .sort({createdAt: -1});
+
+        if(!prods || prods.length === 0){
+            return res.status(400).json({message:"No products available"})
+        }
+
+        return res.status(200).json({
+            message: "Products fetched successfully",
+            prods
+        });
+
+    } catch (error) {
+        console.error("Error fetching products:", error);
+        return res.status(500).json({message: "Server error while fetching products"});
+    }
+}
+
+
+
+const getValuePacks = async (req, res) => {
+    try {
+        const { category } = req.body;
+
+        let query = {};
+
+        if (category) {
+            query.category = category;
+        }
+
+        const prods = await Product.find(query).sort({ createdAt: -1 });
+
+        if (!prods || prods.length === 0) {
+            return res.status(404).json({ message: "No products found for the selected category" });
+        }
+
+        return res.status(200).json({
+            message: "Products fetched successfully",
+            prods
+        });
+
+    } catch (error) {
+        console.error("Error fetching products:", error);
+        return res.status(500).json({ message: "Server error while fetching products" });
+    }
+};
+
+
+
 
 const getUserbyId = async(req,res)=>{
 
@@ -475,5 +531,7 @@ export {
     resetPassword,
     getAllProducts,
     getUserbyId,
-    debugUserCookies
+    debugUserCookies,
+    getAllProds,
+    getValuePacks
 }

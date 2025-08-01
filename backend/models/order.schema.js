@@ -34,13 +34,16 @@ const orderSchema = new mongoose.Schema({
     }
   ],
   shippingAddress: {
-    firstname: String,
-    lastname:String,
-    mobile_no: String,
-    address: String,
-    city: String,
-    state: String,
-    pincode: String
+     firstname: { type: String, required: true },
+    lastname: { type: String },
+    mobile_no: { type: String, required: true },
+    email: { type: String, required: true }, // For Shiprocket
+    address: { type: String, required: true },
+    addressLine2: { type: String, required: false },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pincode: { type: String, required: true },
+    country: { type: String, default: 'India' }
   },
   paymentStatus: {
     type: String,

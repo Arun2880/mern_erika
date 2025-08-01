@@ -2,59 +2,56 @@ import { Address } from "../models/address.schema.js";
 import mongoose from "mongoose";
 
 
-const addAddress=async(req,res)=>{
+const addAddress = async (req, res) => {
+  const {
+    firstname,
+    lastname,
+    email,
+    state,
+    country,
+    city,
+    pincode,       // updated from zip
+    landmark,
+    address,
+    addressLine2,
+    mobile_no
+  } = req.body;
 
-    const {state,country,city,zip,landmark,addressLine1,addressLine2,mobile_no} =req.body
+  const userId = req.client._id;
+  console.log(userId);
 
-    const userId = req.client._id
-    console.log(userId);
-    
-    
+  let user = await Address.findOne({ userId });
+  if (!user) {
+    user = new Address({ userId, address: [] });
+  }
 
-    let user = await Address.findOne({userId}) 
-    if(!user){
-         user = new Address({userId,address:[]})
+  if (!Array.isArray(user.address)) {
+    user.address = [];
+  }
 
-    }
-   
+  if (user.address?.length >= 3) {
+    return res.status(400).json({ message: "You cannot add more than three addresses" });
+  }
 
-    if (!Array.isArray(user.address)) {
-        user.address = [];
-      }
+  user.address.push({
+    firstname,
+    lastname,
+    email,
+    state,
+    city,
+    pincode,       // renamed from zip
+    landmark,
+    address,
+    addressLine2,
+    country,
+    mobile_no
+  });
 
-    if(user.address?.length>=3){
-        return res.status(400).json({message:"You cannot add more than three addresss"})
-    }
-    
-       user.address.push({
-            state,
-            city,
-            zip,
-            landmark,
-            addressLine1,
-            addressLine2,
-            country,
-            mobile_no
-        })
+  const savedAdd = await user.save({ validateBeforeSave: false });
 
-        const savedAdd =await user.save({validateBeforeSave:false})
-    
+  return res.status(200).json({ message: "Address has been added", savedAdd });
+};
 
-    // const newAddress = await Address.create({
-    //     state,
-    //     city,
-    //     zip,
-    //     landmark,
-    //     addressLine1,
-    //     addressLine2,
-    //     country
-    // })
-
-
-
-    return res.status(200).json({message:"Address has been added", savedAdd})
-
-}
 
 const deletAddress = async(req,res)=>{
 

@@ -5,13 +5,18 @@ function AddProduct() {
   const [product, setProduct] = useState({
     title: '',
     description: '',
-    price:'',
-    brand:'',
+    brand: '',
+    category: '',
+    sku_id: '',
+    price: '',
     selling_price: '',
     stock: '',
-    category: '',
     images: [],
-    sku_id:''
+    tags: '',
+    benefits: '',
+    howToUse: '',
+    features: '',
+    manufacturerInfo: 'Erika Industries Ltd.\nProviding reliable products since 1992\nMade in India\nISO Certified'
   });
 
   const handleInputChange = (e) => {
@@ -40,35 +45,75 @@ function AddProduct() {
   const handleSubmit = async(e) => {
     e.preventDefault();
 
-    // Construct FormData for API submission if needed
+    // Validation
+    if (!product.title || !product.description || !product.brand || !product.category || !product.sku_id) {
+      alert('Please fill in all required fields');
+      return;
+    }
+
+    if (product.images.length === 0) {
+      alert('Please upload at least one image');
+      return;
+    }
+
+    // Construct FormData for API submission
     const formData = new FormData();
-  formData.append('title', product.title);
-  formData.append('brand', brand);
-  formData.append('description', product.description);
-  formData.append('price', product.price);
-  formData.append('selling_price', product.selling_price);
-  formData.append('stock', product.stock);
-  formData.append('category', product.category);
-  formData.append('sku_id', product.sku_id);
+    formData.append('title', product.title);
+    formData.append('brand', product.brand);
+    formData.append('description', product.description);
+    formData.append('category', product.category);
+    formData.append('sku_id', product.sku_id);
+    formData.append('tags', product.tags);
+    formData.append('benefits', product.benefits);
+    formData.append('howToUse', product.howToUse);
+    formData.append('features', product.features);
+    formData.append('manufacturerInfo', product.manufacturerInfo);
 
-  product.images.forEach((img) => {
-    formData.append('prodImg', img.file); // ✅ Must match multer field name
-  });
-    // TODO: Send formData to your backend via fetch/axios
+    // Create variants array
+    const variants = [{
+      weight: 100, // Default weight in grams
+      price: parseFloat(product.price) || 0,
+      selling_price: parseFloat(product.selling_price) || 0,
+      stock: parseInt(product.stock) || 0
+    }];
+    formData.append('variants', JSON.stringify(variants));
 
-
-
-
-    const res = await axios.post('/api/v1/product/addproduct', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    // Add images
+    product.images.forEach((img) => {
+      formData.append('prodImg', img.file);
     });
 
-    console.log(res);
-    
+    try {
+      const res = await axios.post('/api/v1/product/addproduct', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
 
-    alert('Product submitted!');
+      console.log('Product added successfully:', res.data);
+      alert('Product submitted successfully!');
+      
+      // Reset form
+      setProduct({
+        title: '',
+        description: '',
+        brand: '',
+        category: '',
+        sku_id: '',
+        price: '',
+        selling_price: '',
+        stock: '',
+        images: [],
+        tags: '',
+        benefits: '',
+        howToUse: '',
+        features: '',
+        manufacturerInfo: 'Erika Industries Ltd.\nProviding reliable products since 1992\nMade in India\nISO Certified'
+      });
+    } catch (error) {
+      console.error('Error adding product:', error);
+      alert('Error adding product: ' + (error.response?.data?.message || error.message));
+    }
   };
 
   return (
@@ -103,21 +148,28 @@ function AddProduct() {
           <input
             type="number"
             name="price"
-
-            placeholder="Price (₹)"
+            placeholder="Cost Price (₹)"
             value={product.price}
             onChange={handleInputChange}
-            className="w-1/2 text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+            className="w-1/3 text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+            required
+          />
+          <input
+            type="number"
+            name="selling_price"
+            placeholder="Selling Price (₹)"
+            value={product.selling_price}
+            onChange={handleInputChange}
+            className="w-1/3 text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
             required
           />
           <input
             type="number"
             name="stock"
-
             placeholder="Stock"
             value={product.stock}
             onChange={handleInputChange}
-            className="w-1/2 border text-black border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+            className="w-1/3 border text-black border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
             required
           />
         </div>
@@ -132,6 +184,103 @@ function AddProduct() {
           className="w-full border text-black border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
           required
         />
+
+        {/* Brand */}
+        <input
+          type="text"
+          name="brand"
+          placeholder="Brand"
+          value={product.brand}
+          onChange={handleInputChange}
+          className="w-full border text-black border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          required
+        />
+
+        {/* SKU ID */}
+        <input
+          type="text"
+          name="sku_id"
+          placeholder="SKU ID"
+          value={product.sku_id}
+          onChange={handleInputChange}
+          className="w-full border text-black border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          required
+        />
+
+        {/* Tags */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Tags (comma-separated)
+          </label>
+          <input
+            type="text"
+            name="tags"
+            placeholder="e.g., natural, organic, hair care, beauty"
+            value={product.tags}
+            onChange={handleInputChange}
+            className="w-full text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          />
+        </div>
+
+        {/* Benefits */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Benefits (comma-separated)
+          </label>
+          <input
+            type="text"
+            name="benefits"
+            placeholder="e.g., Nourishes hair, Prevents dandruff, Adds shine"
+            value={product.benefits}
+            onChange={handleInputChange}
+            className="w-full text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          />
+        </div>
+
+        {/* How to Use */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            How to Use (comma-separated)
+          </label>
+          <input
+            type="text"
+            name="howToUse"
+            placeholder="e.g., Apply to wet hair, Massage gently, Rinse thoroughly"
+            value={product.howToUse}
+            onChange={handleInputChange}
+            className="w-full text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          />
+        </div>
+
+        {/* Features */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Features (comma-separated)
+          </label>
+          <input
+            type="text"
+            name="features"
+            placeholder="e.g., Sulfate-free, Paraben-free, Natural ingredients"
+            value={product.features}
+            onChange={handleInputChange}
+            className="w-full text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          />
+        </div>
+
+        {/* Manufacturer Info */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Manufacturer Information
+          </label>
+          <textarea
+            name="manufacturerInfo"
+            placeholder="Manufacturer information..."
+            value={product.manufacturerInfo}
+            onChange={handleInputChange}
+            rows={4}
+            className="w-full text-black border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring"
+          />
+        </div>
 
         {/* Upload Images */}
         <div>

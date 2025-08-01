@@ -1,6 +1,7 @@
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import path from "path"
+import compression from 'compression';
 import { fileURLToPath } from 'url';
 import { checkExpiredCookies, setCookieExpiryHeaders } from './middlewares/cookieMiddleware.js';
 
@@ -10,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // CORS configuration
-const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+const allowedOrigins = ['http://localhost:5173','http://localhost:5174'];
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
@@ -35,6 +36,7 @@ app.use(express.urlencoded({extended:true}))
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieParser())
 app.use(express.json({limit:'16kb'}))
+app.use(compression())
 
 // Add cookie middleware
 app.use(checkExpiredCookies);
@@ -98,6 +100,10 @@ app.use('/api/v2/fake-orders', fakeRouter)
 
 import comboRouter from './routes/combo.routes.js'
 app.use('/api/v2/createcombo',comboRouter)
+
+
+import shipRocketRouter from './routes/shiprocket.js'
+app.use('/api/v2/shiprocket', shipRocketRouter);
 
 
 

@@ -98,20 +98,20 @@ const indianEmailDomains = ['gmail.com']
 // Indian Product Categories and Products with FIXED PRICES
 const indianProducts = [
   // Spiritual & Religious
-  { name: '5 Mukhi Rudraksha', category: 'Spiritual', price: 499, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: '7 Mukhi Rudraksha', category: 'Spiritual', price: 999, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Rudraksha Mala (108 Beads)', category: 'Spiritual', price: 249, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Om Pendant Silver', category: 'Spiritual', price: 1299, image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400' },
-  { name: 'Ganesha Locket Gold Plated', category: 'Spiritual', price: 199, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Shiva Trishul Pendant', category: 'Spiritual', price: 899, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Hanuman Chalisa Yantra', category: 'Spiritual', price: 399, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Krishna Pendant', category: 'Spiritual', price: 149, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Durga Mata Locket', category: 'Spiritual', price: 1199, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Tulsi Mala', category: 'Spiritual', price: 699, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
+  { name: '5 Mukhi Rudraksha', category: 'Spiritual', price: 499, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753757135/products/xz2kxxnzeul69zpxduk8.png' },
+  { name: '7 Mukhi Rudraksha', category: 'Spiritual', price: 399, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753735585/products/dg2rgaubfoaochvw6w8r.png' },
+  { name: 'Rudraksha Mala (108 Beads)', category: 'Spiritual', price: 249, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753735219/products/jawhtwuvmexnccf193q9.png' },
+  { name: 'Om Pendant Silver', category: 'Spiritual', price: 199, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753734869/products/ergf2cghem3zjsx164nh.png' },
+  { name: 'Ganesha Locket Gold Plated', category: 'Spiritual', price: 599, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753734529/products/mbjgrkodmvy8mlzlrwjt.png' },
+  { name: 'Shiva Trishul Pendant', category: 'Spiritual', price: 399, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753734161/products/ofbxlhtbqnajdlmxu9qs.png' },
+  { name: 'Hanuman Chalisa Yantra', category: 'Spiritual', price: 349, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753733789/products/kfx0yuhmigaydtkoerfi.png' },
+  { name: 'Krishna Pendant', category: 'Spiritual', price: 149, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753733475/products/znjguq58uyqlsr2z3oew.png' },
+  { name: 'Durga Mata Locket', category: 'Spiritual', price: 199, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753732503/products/fejupfhf2dbcvjiphzhi.png' },
+  { name: 'Tulsi Mala', category: 'Spiritual', price: 499, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1753754447/products/lkawkprlpajdmia0visc.png' },
   
   // Ayurvedic Products
-  { name: 'Ashwagandha Capsules', category: 'Ayurvedic', price: 599, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
-  { name: 'Triphala Powder', category: 'Ayurvedic', price: 299, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
+  // { name: 'Ashwagandha Capsules', category: 'Ayurvedic', price: 599, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
+  // { name: 'Triphala Powder', category: 'Ayurvedic', price: 299, image: 'https://res.cloudinary.com/dk4vaxjka/image/upload/v1752930165/products/xflboetcssldhsj0a74j.png' },
   // { name: 'Brahmi Hair Oil', category: 'Ayurvedic', price: 499, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400' },
   // { name: 'Chyawanprash', category: 'Ayurvedic', price: 399, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400' },
   // { name: 'Arjuna Tablets', category: 'Ayurvedic', price: 549, image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400' },

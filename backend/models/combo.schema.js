@@ -4,25 +4,41 @@ import { Product } from "./product.schema.js";
 
 
 const comboSchema = new Schema({
-    products: [
-        {
-          type: Schema.Types.ObjectId,
-          ref: "Product"
-        }
-      ],
-    price:{
+    title:{
+        type:String,
+        requried:true
+    },
+    description:{
         type:String,
         required:true
     },
-    quantity:{
+    products: [
+        {
+          type: String,
+          required:true
+        }
+      ],
+      brand:{
+        type:String,
+        required:true
+      },
+      quantity:{
+        type:Number,
+        required:true
+      },
+    price:{
         type:Number,
         required:true
     },
+ 
     images:{
         type:['String'],
         required:true
     },
-
+    tags:[{
+        type:String,
+        required:true
+    }]
 },
     {
         timestamps:true

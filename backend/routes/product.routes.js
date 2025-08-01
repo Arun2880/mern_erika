@@ -24,6 +24,10 @@ router.route('/editproduct').patch(verifyJWT,upload.fields([
   {
     name:'prodImg',
     maxCount:7
+  },
+  {
+    name:'howToImages',
+    maxCount:7
   }
 ]),editProduct)
 

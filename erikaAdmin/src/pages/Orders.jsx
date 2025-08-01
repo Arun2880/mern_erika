@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye, Edit, Trash2, MoreHorizontal, X, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import axios from 'axios';
+import Swal from "sweetalert2";
 
 // Axios wrapper for API calls
 const axiosPost = async (url, data) => {
@@ -11,6 +12,55 @@ const axiosPost = async (url, data) => {
   });
   return { data: await response.json() };
 };
+
+export const generateAwb = async (orderId) => {
+  try {
+    const res = await axios.post("/api/v2/shiprocket/generate-awb", {
+      orderId,
+    });
+
+    if (res.status === 200) {
+      Swal.fire({
+        icon: "success",
+        title: "AWB Generated",
+        text: res.data.message,
+      });
+      console.log("AWB Response:", res.data.data);
+      return res.data.data;
+    } else {
+      throw new Error(res.data.message || "Unexpected error");
+    }
+  } catch (err) {
+    console.error("AWB Generation Error:", err);
+    Swal.fire({
+      icon: "error",
+      title: "Failed to Generate AWB",
+      text: err.response?.data?.message || err.message,
+    });
+  }
+};
+
+
+const assignCourierToOrder = async (orderId) => {
+  try {
+    const res = await axios.post('/api/v2/shiprocket/assign-courier', {
+      orderId: orderId,
+    });
+
+    if (res.status === 200) {
+      console.log('✅ Courier assigned:', res.data.data);
+      // You can show a success message to the user here
+    } else {
+      console.warn('⚠️ Unexpected response while assigning courier:', res.data);
+    }
+  } catch (err) {
+    const errorMsg = err.response?.data?.message || err.message;
+    console.error('❌ Failed to assign courier:', errorMsg);
+    // Optionally notify the user or log to a service
+  }
+};
+
+
 
 const axiosPatch = async (url, data) => {
   const response = await fetch(url, {
@@ -283,8 +333,16 @@ export default function OrdersTable() {
                           <Trash2 size={16} />
                         </button>
                         <button
+                        onClick={() => assignCourierToOrder(order._id)}
                           className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded"
-                          title="More Options"
+                          title="Assign Courier"
+                        >
+                          <MoreHorizontal size={16} />
+                        </button>
+                         <button
+                        onClick={() => generateAwb(order._id)}
+                          className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded"
+                          title="Generate Awb"
                         >
                           <MoreHorizontal size={16} />
                         </button>

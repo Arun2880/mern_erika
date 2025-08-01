@@ -62,7 +62,40 @@ const productShema= new Schema({
     tags:[{
         type:String,
         required:true
-    }]
+    }],
+    // New fields for product description sections
+    benefits: {
+        type: [String],
+        default: []
+    },
+    howToUse: {
+        type: [String],
+        default: []
+    },
+    howToImages:{
+        type:['String'],
+        required:true
+    },
+    features: {
+        type: [String],
+        default: []
+    },
+    manufacturerInfo: {
+        type: String,
+        default: "Erika Industries Ltd.\nProviding reliable products since 1992\nMade in India\nISO Certified"
+    },
+    usp: {
+        type: [String],
+        default: []
+    },
+    shortDescription:{
+        type:String,
+        
+    },
+    shortDescription2:{
+        type:String,
+        
+    }
 
 },{
     timestamps:true
